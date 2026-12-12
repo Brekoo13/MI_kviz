@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="hu" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MI Kvíz Gyakorló — Mesterséges Intelligencia (160 kérdés)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a4 4 0 0 1 4 4c0 1.95-1.4 3.58-3.25 3.93L12 22" />
+            <path d="M12 2a4 4 0 0 0-4 4c0 1.95 1.4 3.58 3.25 3.93" />
+            <path d="M8.56 13a8 8 0 0 0-2.3 3.5" />
+            <path d="M15.44 13a8 8 0 0 1 2.3 3.5" />
+            <circle cx="12" cy="14" r="2" />
+            <circle cx="6" cy="18" r="2" />
+            <circle cx="18" cy="18" r="2" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">MI Kvíz Mester</span>
+          <span class="brand-subtitle">Mesterséges Intelligencia • 160 kérdés</span>
+        </div>
+      </div>
+
+      <!-- Quick Jump Form right in Header -->
+      <form id="headerJumpForm" class="quick-jump" autocomplete="off" title="Gyorsbillentyű: G">
+        <label for="headerJumpInput" class="quick-jump-label">#</label>
+        <input
+          type="number"
+          id="headerJumpInput"
+          class="quick-jump-input"
+          min="1"
+          max="160"
+          placeholder="Kérdés (1–160)"
+          aria-label="Ugrás pontos kérdésszámra"
+        />
+        <button type="submit" class="btn-jump">Ugrás</button>
+      </form>
+
+      <!-- Live Progress Stats & Utilities -->
+      <div class="topbar-actions">
+        <div class="stats-pills" aria-label="Haladási statisztika">
+          <span class="stat-pill stat-correct" title="Helyesen megválaszolt kérdések">
+            <span class="stat-dot"></span>
+            <span id="statCorrectCount">0</span>
+          </span>
+          <span class="stat-pill stat-wrong" title="Javítandó (elrontott) kérdések">
+            <span class="stat-dot"></span>
+            <span id="statWrongCount">0</span>
+          </span>
+          <span class="stat-pill stat-starred" title="Megjelölt kérdések">
+            ★ <span id="statStarredCount">0</span>
+          </span>
+          <span class="stat-pill stat-percent" id="statAccuracy" title="Pontosság">0%</span>
+        </div>
+
+        <button type="button" id="mobileMapBtn" class="icon-btn mobile-only" aria-label="Kérdéstérkép megnyitása" title="Kérdéstérkép">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+          </svg>
+          <span>Kérdések</span>
+        </button>
+
+        <button type="button" id="themeToggleBtn" class="icon-btn" aria-label="Téma váltása (Világos / Sötét)" title="Világos / Sötét mód">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
+
+        <button type="button" id="resetProgressBtn" class="icon-btn" aria-label="Haladás törlése" title="Haladás visszaállítása">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Overall Thin Progress Bar -->
+    <div class="overall-progress-track" aria-hidden="true">
+      <div id="overallProgressCorrect" class="overall-progress-fill correct"></div>
+      <div id="overallProgressWrong" class="overall-progress-fill wrong"></div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left Column: Study Stage -->
+    <section class="study-stage" aria-label="Gyakorló felület">
+      <!-- Filter & Mode Controls Bar -->
+      <div class="controls-card">
+        <div class="controls-row-top">
+          <div class="select-group">
+            <label for="categorySelect" class="sr-only">Témakör szűrése</label>
+            <select id="categorySelect" class="modern-select">
+              <option value="all">Összes témakör (160 kérdés)</option>
+            </select>
+          </div>
+
+          <div class="filter-chips" role="tablist" aria-label="Kérdésszűrők">
+            <button type="button" class="chip active" data-filter="all">Összes</button>
+            <button type="button" class="chip" data-filter="unanswered">Megválaszolatlan</button>
+            <button type="button" class="chip" data-filter="wrong">Javítandó</button>
+            <button type="button" class="chip" data-filter="starred">★ Jelölt</button>
+            <button type="button" class="chip" data-filter="pair">🔗 Párosítós (9)</button>
+          </div>
+        </div>
+
+        <div class="controls-row-bottom">
+          <!-- Range Filter (e.g. jump past first 20 and practice 21-160!) -->
+          <div class="range-control">
+            <span class="range-label">Tartomány:</span>
+            <input type="number" id="rangeStartInput" class="range-input" min="1" max="160" value="1" aria-label="Kezdő kérdésszám" />
+            <span class="range-sep">–</span>
+            <input type="number" id="rangeEndInput" class="range-input" min="1" max="160" value="160" aria-label="Záró kérdésszám" />
+            <button type="button" id="applyRangeBtn" class="btn-subtle">Szűrés</button>
+            <button type="button" id="resetFiltersBtn" class="btn-subtle btn-reset-filter hidden">Alaphelyzet</button>
+          </div>
+
+          <!-- Study Toggles -->
+          <div class="toggles-group">
+            <label class="toggle-pill" title="Egyválaszos kérdéseknél kattintásra azonnal kiértékel">
+              <input type="checkbox" id="instantCheckToggle" checked />
+              <span>⚡ Azonnali</span>
+            </label>
+            <label class="toggle-pill" title="Válaszlehetőségek sorrendjének összekeverése">
+              <input type="checkbox" id="shuffleOptionsToggle" />
+              <span>🔀 Válaszok keverése</span>
+            </label>
+            <label class="toggle-pill" title="Kérdések véletlenszerű sorrendje a kiválasztott szűrőn belül">
+              <input type="checkbox" id="shuffleQuestionsToggle" />
+              <span>🎲 Kérdések keverése</span>
+            </label>
+            <label class="toggle-pill" title="Valós vizsga mód: elrejti, hogy egy vagy több helyes válasz van-e">
+              <input type="checkbox" id="blindModeToggle" />
+              <span>🎓 Vizsga mód</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty Filter State (shown if e.g. "Javítandó" has 0 questions) -->
+      <div id="emptyStateCard" class="question-card empty-state hidden">
+        <div class="empty-icon">✨</div>
+        <h2 id="emptyStateTitle">Nincs megjeleníthető kérdés ebben a szűrőben</h2>
+        <p id="emptyStateDesc">Módosítsd a szűrőket vagy ugorj bármelyik kérdésszámra közvetlenül.</p>
+        <button type="button" id="emptyResetBtn" class="btn-primary">Összes kérdés mutatása (1–160)</button>
+      </div>
+
+      <!-- Active Question Card -->
+      <article id="questionCard" class="question-card">
+        <div class="question-card-header">
+          <div class="question-meta">
+            <span id="questionNumberBadge" class="q-number-badge">#1</span>
+            <span id="questionPositionText" class="q-position-text">1 / 160</span>
+            <span id="questionCategoryBadge" class="q-category-badge">1. MI fogalma</span>
+            <span id="questionTypeBadge" class="q-type-badge">Egy helyes válasz</span>
+          </div>
+
+          <div class="question-header-actions">
+            <button type="button" id="retryQuestionBtn" class="btn-icon-text hidden" title="Kérdés újbóli megoldása (R)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                <path d="M16 16h5v5" />
+              </svg>
+              <span>Újra</span>
+            </button>
+
+            <button type="button" id="starQuestionBtn" class="btn-star" aria-label="Kérdés megjelölése gyakorlásra" title="Megjelölés gyakorlásra (S)">
+              <span id="starIcon">☆</span>
+              <span id="starLabel" class="star-label">Megjelölés</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Question Prompt -->
+        <h1 id="questionText" class="question-title">Betöltés...</h1>
+
+        <!-- Dynamic Answer Container (Choice Options OR Pair Matching Workspace) -->
+        <div id="answerContainer" class="answer-container"></div>
+
+        <!-- Feedback Banner (shown after checking) -->
+        <div id="feedbackBanner" class="feedback-banner hidden" role="status" aria-live="polite">
+          <div class="feedback-icon" id="feedbackIcon">✓</div>
+          <div class="feedback-content">
+            <div class="feedback-title" id="feedbackTitle">Helyes válasz!</div>
+            <div class="feedback-subtitle" id="feedbackSubtitle"></div>
+          </div>
+        </div>
+
+        <!-- Card Footer Navigation & Primary Action -->
+        <div class="question-card-footer">
+          <button type="button" id="prevQuestionBtn" class="btn-secondary" title="Előző kérdés (←)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+            <span>Előző</span>
+          </button>
+
+          <div class="footer-center-actions">
+            <button type="button" id="checkAnswerBtn" class="btn-primary">
+              <span>Ellenőrzés</span>
+              <kbd class="kbd-inline">↵</kbd>
+            </button>
+          </div>
+
+          <button type="button" id="nextQuestionBtn" class="btn-secondary" title="Következő kérdés (→)">
+            <span>Következő</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+        </div>
+      </article>
+
+      <!-- Keyboard Shortcuts Bar -->
+      <div class="shortcuts-bar" aria-hidden="true">
+        <span><kbd>1</kbd>–<kbd>4</kbd> Válasz / Pár</span>
+        <span><kbd>Enter</kbd> Ellenőrzés / Tovább</span>
+        <span><kbd>←</kbd> <kbd>→</kbd> Léptetés</span>
+        <span><kbd>G</kbd> Ugrás #-re</span>
+        <span><kbd>S</kbd> Megjelölés</span>
+        <span><kbd>R</kbd> Újra</span>
+      </div>
+    </section>
+
+    <!-- Right Sidebar: Interactive 1-160 Question Navigator -->
+    <aside id="navigatorDrawer" class="navigator-panel" aria-label="Kérdéstérkép (1–160)">
+      <div class="navigator-header">
+        <div>
+          <h2 class="navigator-title">Kérdéstérkép</h2>
+          <p class="navigator-subtitle" id="navigatorSummaryText">Kattints bármelyik számra az azonnali ugráshoz</p>
+        </div>
+        <button type="button" id="closeMobileMapBtn" class="icon-btn mobile-only" aria-label="Bezárás">✕</button>
+      </div>
+
+      <!-- Direct Jump & View Mode inside Navigator -->
+      <div class="navigator-tools">
+        <form id="sidebarJumpForm" class="sidebar-jump-form" autocomplete="off">
+          <input
+            type="number"
+            id="sidebarJumpInput"
+            class="sidebar-jump-input"
+            min="1"
+            max="160"
+            placeholder="Írd be a számot (pl. 20)..."
+            aria-label="Pontos kérdésszám"
+          />
+          <button type="submit" class="btn-jump-sm">Ugrás</button>
+        </form>
+
+        <div class="map-view-tabs" role="tablist">
+          <button type="button" class="map-tab active" data-mapview="grid">Számozott (1–160)</button>
+          <button type="button" class="map-tab" data-mapview="topics">Témakörök (13)</button>
+        </div>
+      </div>
+
+      <!-- Color Legend -->
+      <div class="map-legend">
+        <span class="legend-item"><i class="legend-swatch current"></i> Aktuális</span>
+        <span class="legend-item"><i class="legend-swatch correct"></i> Helyes</span>
+        <span class="legend-item"><i class="legend-swatch wrong"></i> Hibás</span>
+        <span class="legend-item"><i class="legend-swatch pair"></i> Párosítós</span>
+      </div>
+
+      <!-- Scrollable 1-160 Grid / Topic List -->
+      <div id="questionGridContainer" class="question-grid-scroll"></div>
+    </aside>
+  </main>
+
+  <!-- Mobile Backdrop for Navigator Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+
+  <!-- Confirmation Modal for Reset -->
+  <div id="confirmModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h3 id="modalTitle">Haladás visszaállítása</h3>
+      <p>Biztosan törölni szeretnéd az eddigi helyes/hibás válaszokat? A csillaggal megjelölt kérdéseidet megtarthatod.</p>
+      <label class="modal-checkbox">
+        <input type="checkbox" id="keepStarredCheckbox" checked />
+        <span>★ Megjelölt kérdések megtartása</span>
+      </label>
+      <div class="modal-actions">
+        <button type="button" id="cancelResetBtn" class="btn-secondary">Mégse</button>
+        <button type="button" id="confirmResetBtn" class="btn-danger">Haladás törlése</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
