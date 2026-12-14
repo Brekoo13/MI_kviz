@@ -34,6 +34,17 @@
         </div>
       </div>
 
+      <!-- Mode Switcher Tabs: Gyakorlás vs Próbavizsga (25) -->
+      <div class="mode-tabs" role="tablist" aria-label="Üzemmód">
+        <button type="button" id="tabPracticeBtn" class="mode-tab active" data-appmode="practice" role="tab" aria-selected="true">
+          <span>Gyakorlás</span>
+        </button>
+        <button type="button" id="tabExamBtn" class="mode-tab" data-appmode="exam" role="tab" aria-selected="false">
+          <span>Próbavizsga</span>
+          <span class="mode-tab-badge">25</span>
+        </button>
+      </div>
+
       <!-- Quick Jump Form right in Header -->
       <form id="headerJumpForm" class="quick-jump" autocomplete="off" title="Gyorsbillentyű: G">
         <label for="headerJumpInput" class="quick-jump-label">#</label>
@@ -106,8 +117,8 @@
   <main class="workspace">
     <!-- Left Column: Study Stage -->
     <section class="study-stage" aria-label="Gyakorló felület">
-      <!-- Filter & Mode Controls Bar -->
-      <div class="controls-card">
+      <!-- Practice Mode Filter & Controls Bar -->
+      <div id="practiceControlsCard" class="controls-card">
         <div class="controls-row-top">
           <div class="select-group">
             <label for="categorySelect" class="sr-only">Témakör szűrése</label>
@@ -155,6 +166,27 @@
               <span>🎓 Vizsga mód</span>
             </label>
           </div>
+        </div>
+      </div>
+
+      <!-- Próbavizsga Active Toolbar -->
+      <div id="examControlsCard" class="controls-card exam-controls-card hidden">
+        <div class="exam-bar-left">
+          <span class="exam-mode-pill">📝 Próbavizsga</span>
+          <span id="examAnsweredStat" class="exam-stat-text">Megválaszolva: 0 / 25</span>
+          <span id="examTimerText" class="exam-timer-pill" title="Eltelt idő">⏱ 00:00</span>
+        </div>
+        <div class="exam-bar-right">
+          <label class="toggle-pill" title="Elrejti, hogy egy vagy több helyes válasz tartozik-e a kérdéshez">
+            <input type="checkbox" id="examBlindToggle" />
+            <span>🎓 Valós vizsga jelölés</span>
+          </label>
+          <button type="button" id="newExamBtn" class="btn-subtle" title="Új 25 véletlen kérdés sorsolása">
+            ↻ Új 25 kérdés
+          </button>
+          <button type="button" id="finishExamTopBtn" class="btn-finish-exam">
+            ✓ Befejezés és kiértékelés
+          </button>
         </div>
       </div>
 
@@ -234,6 +266,52 @@
         </div>
       </article>
 
+      <!-- Próbavizsga Summary & Detailed Evaluation View -->
+      <section id="examSummarySection" class="exam-summary-section hidden" aria-label="Próbavizsga eredménye">
+        <div class="question-card exam-hero-card">
+          <div class="exam-hero-top">
+            <div id="examScoreRing" class="exam-score-ring">
+              <span id="examScorePercent" class="exam-score-percent">0%</span>
+              <span class="exam-score-sub">eredmény</span>
+            </div>
+            <div class="exam-hero-info">
+              <div class="exam-hero-eyebrow">Próbavizsga összesítés • 25 kérdés</div>
+              <h1 id="examHeroTitle" class="exam-hero-title">0 / 25 helyes válasz</h1>
+              <p id="examHeroSubtitle" class="exam-hero-subtitle"></p>
+              <div class="exam-breakdown-pills">
+                <span class="exam-bd-pill good">✓ Helyes: <strong id="examSumCorrect">0</strong></span>
+                <span class="exam-bd-pill bad">✕ Hibás: <strong id="examSumWrong">0</strong></span>
+                <span class="exam-bd-pill neutral">○ Üresen hagyott: <strong id="examSumSkipped">0</strong></span>
+                <span class="exam-bd-pill time">⏱ Idő: <strong id="examSumTime">00:00</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="exam-hero-actions">
+            <button type="button" id="restartExamSummaryBtn" class="btn-primary">
+              <span>↻ Új próbavizsga (új 25 kérdés)</span>
+            </button>
+            <button type="button" id="starWrongExamBtn" class="btn-secondary">
+              <span>★ Hibás kérdések csillagozása gyakorláshoz</span>
+            </button>
+            <button type="button" id="backToPracticeBtn" class="btn-secondary">
+              <span>Vissza a gyakorláshoz</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="exam-review-header">
+          <h2 class="exam-review-title">Részletes kiértékelés</h2>
+          <div class="filter-chips" role="tablist" aria-label="Kiértékelés szűrése">
+            <button type="button" class="chip active" data-examfilter="all">Összes (25)</button>
+            <button type="button" class="chip" data-examfilter="wrong">Csak hibásak</button>
+            <button type="button" class="chip" data-examfilter="correct">Csak helyesek</button>
+          </div>
+        </div>
+
+        <div id="examReviewList" class="exam-review-list"></div>
+      </section>
+
       <!-- Keyboard Shortcuts Bar -->
       <div class="shortcuts-bar" aria-hidden="true">
         <span><kbd>1</kbd>–<kbd>4</kbd> Válasz / Pár</span>
@@ -249,14 +327,14 @@
     <aside id="navigatorDrawer" class="navigator-panel" aria-label="Kérdéstérkép (1–160)">
       <div class="navigator-header">
         <div>
-          <h2 class="navigator-title">Kérdéstérkép</h2>
+          <h2 id="navigatorTitle" class="navigator-title">Kérdéstérkép</h2>
           <p class="navigator-subtitle" id="navigatorSummaryText">Kattints bármelyik számra az azonnali ugráshoz</p>
         </div>
         <button type="button" id="closeMobileMapBtn" class="icon-btn mobile-only" aria-label="Bezárás">✕</button>
       </div>
 
       <!-- Direct Jump & View Mode inside Navigator -->
-      <div class="navigator-tools">
+      <div id="navigatorTools" class="navigator-tools">
         <form id="sidebarJumpForm" class="sidebar-jump-form" autocomplete="off">
           <input
             type="number"
@@ -277,7 +355,7 @@
       </div>
 
       <!-- Color Legend -->
-      <div class="map-legend">
+      <div id="mapLegend" class="map-legend">
         <span class="legend-item"><i class="legend-swatch current"></i> Aktuális</span>
         <span class="legend-item"><i class="legend-swatch correct"></i> Helyes</span>
         <span class="legend-item"><i class="legend-swatch wrong"></i> Hibás</span>
@@ -304,6 +382,18 @@
       <div class="modal-actions">
         <button type="button" id="cancelResetBtn" class="btn-secondary">Mégse</button>
         <button type="button" id="confirmResetBtn" class="btn-danger">Haladás törlése</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal for Early Exam Submission -->
+  <div id="examSubmitModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="examSubmitModalTitle">
+    <div class="modal-card">
+      <h3 id="examSubmitModalTitle">Próbavizsga befejezése</h3>
+      <p id="examSubmitModalDesc">Még maradt megválaszolatlan kérdésed. Biztosan befejezed és kiértékeled a próbavizsgát?</p>
+      <div class="modal-actions">
+        <button type="button" id="cancelExamSubmitBtn" class="btn-secondary">Vissza a kérdésekhez</button>
+        <button type="button" id="confirmExamSubmitBtn" class="btn-primary">Kiértékelés most</button>
       </div>
     </div>
   </div>
